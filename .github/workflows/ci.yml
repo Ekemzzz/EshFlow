@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: lint, test, format, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # backend/src/config/env.js validates the environment and exits the process
+      # when required keys are missing, and the unit tests import it. These values
+      # are placeholders: the suite never opens a database connection.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/eshflow_ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/eshflow_ci
+      FRONTEND_URL: http://localhost:5174
+      BACKEND_URL: http://localhost:5050
+      JWT_ACCESS_SECRET: ci-only-access-secret-0000000000000000000000000000000000
+      JWT_REFRESH_SECRET: ci-only-refresh-secret-000000000000000000000000000000000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # backend/generated is gitignored, but src/config/database.js imports the
+      # client it produces and several unit tests reach that module transitively.
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Lint, test, format check, build
+        run: npm run check
