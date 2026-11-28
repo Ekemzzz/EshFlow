@@ -1,0 +1,32 @@
+{
+  "name": "eshflow",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm-run-all --parallel dev:backend dev:frontend",
+    "dev:backend": "npm run dev --workspace @eshflow/backend",
+    "dev:frontend": "npm run dev --workspace @eshflow/frontend",
+    "build": "npm run build --workspace @eshflow/frontend",
+    "start": "npm run start --workspace @eshflow/backend",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run test && npm run format:check && npm run build",
+    "prisma:generate": "npm run prisma:generate --workspace @eshflow/backend",
+    "prisma:migrate": "npm run prisma:migrate --workspace @eshflow/backend",
+    "prisma:migrate:deploy": "npm run prisma:migrate:deploy --workspace @eshflow/backend",
+    "prisma:studio": "npm run prisma:studio --workspace @eshflow/backend"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5",
+    "prettier": "^3.6.2"
+  }
+}
