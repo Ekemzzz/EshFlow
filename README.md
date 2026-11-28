@@ -122,6 +122,7 @@ Edit `backend/.env`:
 
 | Variable             | Notes                                                                                                                                           |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`               | API listen port, `5050` in development. `BACKEND_URL` and the frontend's `VITE_API_URL` must name the same port                                 |
 | `DATABASE_URL`       | Pooled connection string from your database                                                                                                     |
 | `DIRECT_URL`         | Direct (non-pooled) connection string, used for migrations                                                                                      |
 | `JWT_ACCESS_SECRET`  | Random string, **32 characters minimum**                                                                                                        |
@@ -138,6 +139,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 > `.env` files are gitignored. Never commit real connection strings.
+
+The remaining template variables — `NODE_ENV`, `HOST`, `LOG_LEVEL`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `RESEND_API_KEY`, `EMAIL_FROM`, `CLOUDINARY_URL` — ship with working development defaults, so you only edit the rows above.
 
 ### 3. Configure the frontend
 
@@ -172,6 +175,8 @@ npm run dev
 | Health check | http://localhost:5050/api/v1/health/ready |
 
 The frontend port is pinned with `strictPort`. If another Vite server already holds `5174`, the dev script exits rather than silently moving to the next port — close the other server or free the port.
+
+The backend listens on `PORT`, which every env template and the config validator default set to `5050`. If you change it, update `BACKEND_URL` in `backend/.env` and `VITE_API_URL` in `frontend/.env` to match, or the frontend will call a port nothing is listening on.
 
 ---
 
@@ -246,6 +251,7 @@ Every workspace-scoped route resolves the caller's membership row first and scop
 ## Notes for production
 
 - Set `NODE_ENV=production`, `EMAIL_PROVIDER=resend`, and `STORAGE_PROVIDER=cloudinary` — the config validator refuses `disabled` email outside development
+- `PORT` is read from the environment and defaults to `5050`; on a host that assigns the port dynamically, set `PORT` to the injected value rather than editing the committed template
 - Replace both JWT secrets with values independent of any development secret
 - `staging` and `production` each need their own database branch
 - Serve the built `frontend/dist` behind any static host and point `VITE_API_URL` at the deployed API origin
