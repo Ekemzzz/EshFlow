@@ -19,7 +19,7 @@ const environmentSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
     HOST: z.string().min(1).default('0.0.0.0'),
-    PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+    PORT: z.coerce.number().int().min(1).max(65535).default(5050),
     DATABASE_URL: databaseUrl,
     DIRECT_URL: databaseUrl,
     FRONTEND_URL: z.string().url(),
