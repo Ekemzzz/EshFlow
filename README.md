@@ -1,5 +1,7 @@
 # Eshflow
 
+[![CI](https://github.com/Ekemzzz/EshFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/Ekemzzz/EshFlow/actions/workflows/ci.yml)
+
 A team workspace and project tracker: create workspaces, invite teammates, plan projects on a Kanban board, assign tasks, and watch progress in real time.
 
 Built as a self-hostable monorepo — one Postgres-backed API, one React frontend, no third-party SaaS dependency.
@@ -261,4 +263,4 @@ Every workspace-scoped route resolves the caller's membership row first and scop
 
 ## License
 
-Private source; all rights reserved unless otherwise stated.
+Released under the [MIT License](LICENSE).
