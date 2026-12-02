@@ -24,6 +24,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:migrate:pooled": "node --import tsx scripts/apply-migrations.mjs",
     "prisma:studio": "prisma studio",
+    "seed:demo": "node --import tsx scripts/seed-demo.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
