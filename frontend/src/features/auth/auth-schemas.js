@@ -7,7 +7,7 @@ export const emailSchema = z
   .email('Enter a valid email.');
 export const passwordSchema = z
   .string()
-  .min(12, 'Use at least 12 characters.')
+  .min(8, 'Use at least 8 characters.')
   .max(128, 'Use no more than 128 characters.')
   .regex(/[A-Za-z]/, 'Include at least one letter.')
   .regex(/\d/, 'Include at least one number.');

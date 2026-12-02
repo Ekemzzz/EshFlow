@@ -15,7 +15,8 @@ describe('email and password rules', () => {
   });
 
   it('enforces the same password policy as the backend', () => {
-    expect(() => passwordSchema.parse('short1A')).toThrow(); // < 12 chars
+    expect(() => passwordSchema.parse('short1A')).toThrow(); // 7 chars
+    expect(passwordSchema.parse('sunrise7')).toBe('sunrise7'); // exactly 8 chars
     expect(() => passwordSchema.parse('alllettersnodigit')).toThrow(); // no number
     expect(() => passwordSchema.parse('123456789012')).toThrow(); // no letter
     expect(passwordSchema.parse('Strawberry4Pie')).toBe('Strawberry4Pie');

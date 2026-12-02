@@ -3,7 +3,7 @@ import { z } from 'zod';
 const email = z.string().trim().toLowerCase().email().max(255);
 const password = z
   .string()
-  .min(12, 'Password must contain at least 12 characters.')
+  .min(8, 'Password must contain at least 8 characters.')
   .max(128)
   .regex(/[A-Za-z]/, 'Password must contain a letter.')
   .regex(/\d/, 'Password must contain a number.');
