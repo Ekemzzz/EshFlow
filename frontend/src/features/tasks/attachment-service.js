@@ -19,7 +19,11 @@ export async function uploadAttachment(workspaceId, projectId, taskId, file) {
 }
 
 // Files stream through the authenticated API (local provider) or redirect to
-// a signed URL (Cloudinary); either way fetch follows it with the same token.
+// a signed URL (Cloudinary). The CDN answers that redirect with
+// access-control-allow-origin: *, which the browser rejects when the request
+// is credentialed, so this fetch must opt out of cookies: the API hop needs
+// only the Authorization header, and the CDN hop is authorized by the
+// signature in the URL.
 export async function fetchAttachmentBlob(
   workspaceId,
   projectId,
@@ -29,6 +33,7 @@ export async function fetchAttachmentBlob(
 ) {
   const response = await apiRawRequest(
     `${basePath(workspaceId, projectId, taskId)}/${attachmentId}/file?disposition=${disposition}`,
+    { credentials: 'omit' },
   );
   return response.blob();
 }
