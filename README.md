@@ -186,17 +186,18 @@ The backend listens on `PORT`, which every env template and the config validator
 
 Run from the repository root:
 
-| Command                 | Description                       |
-| ----------------------- | --------------------------------- |
-| `npm run dev`           | Backend and frontend together     |
-| `npm run dev:backend`   | API only, with reload on change   |
-| `npm run dev:frontend`  | Frontend only                     |
-| `npm run build`         | Production build of the frontend  |
-| `npm run lint`          | ESLint across both workspaces     |
-| `npm run test`          | Unit tests across both workspaces |
-| `npm run check`         | Lint + format check + build       |
-| `npm run format`        | Apply Prettier                    |
-| `npm run prisma:studio` | Browse the database visually      |
+| Command                                          | Description                              |
+| ------------------------------------------------ | ---------------------------------------- |
+| `npm run dev`                                    | Backend and frontend together            |
+| `npm run dev:backend`                            | API only, with reload on change          |
+| `npm run dev:frontend`                           | Frontend only                            |
+| `npm run build`                                  | Production build of the frontend         |
+| `npm run lint`                                   | ESLint across both workspaces            |
+| `npm run test`                                   | Unit tests across both workspaces        |
+| `npm run check`                                  | Lint + format check + build              |
+| `npm run format`                                 | Apply Prettier                           |
+| `npm run prisma:studio`                          | Browse the database visually             |
+| `npm run seed:demo --workspace @eshflow/backend` | Seed a demo workspace with board history |
 
 ---
 
@@ -247,6 +248,63 @@ All routes are prefixed with `/api/v1`. Tasks and milestones are nested inside t
 | Notifications | `GET /notifications`; `POST /notifications/read-all`, `POST /notifications/:notificationId/read`                                                                                                              |
 
 Every workspace-scoped route resolves the caller's membership row first and scopes the query by that resolved workspace ID — client-supplied IDs are never trusted on their own.
+
+---
+
+## Deployment
+
+Nothing in this repository is wired to a provider yet — there is no `Dockerfile`, `render.yaml`, or CI workflow — so the steps below are the entire integration surface. Expect an hour or two, most of it in dashboards.
+
+### Why this order
+
+`FRONTEND_URL` is the value everything else hangs on. It is the CORS allowlist (`backend/src/app.js`), the Socket.IO origin (`services/realtime.service.js`), the `trusted-origin` 403 check (`middleware/trusted-origin.js`), the base for every email action link (`services/email.service.js`), and the deep link on deadline notifications (`services/notification.service.js`). Claim the frontend host early so the backend environment block can be written once, correctly.
+
+### 1. Database
+
+Create a **production branch** in Neon and copy its pooled and direct URLs.
+
+### 2. Schema, through the pooled connection
+
+Write `backend/.env.production` (gitignored: `.gitignore` excludes `.env.*` and re-allows only `*.example`) with `DATABASE_URL`, `DIRECT_URL`, `FRONTEND_URL`, `BACKEND_URL`, and two fresh JWT secrets. Leave `NODE_ENV` out of this file — the validator refuses to boot `production` without real email delivery, and this file only needs to reach the database.
+
+```powershell
+$env:ENV_FILE = '.env.production'
+npm run prisma:migrate:pooled --workspace @eshflow/backend
+```
+
+`ENV_FILE` is resolved relative to the process working directory, so run this through `--workspace` (or from `backend/`). `prisma migrate deploy` needs the direct TCP endpoint, which is blocked on the network this project was developed on; the pooled script applies each migration folder in its own long-timeout transaction and records it in `_prisma_migrations`. Expect it to be slow.
+
+### 3. Email
+
+`EMAIL_PROVIDER=resend` is required to boot at all — the config validator rejects `disabled` under `staging` or `production`. Add `RESEND_API_KEY` and `EMAIL_FROM`. Until you verify a sender domain with DNS, Resend restricts delivery to the address on your own account, so the app starts and sends to you, but invitations to other people will appear to succeed and never arrive.
+
+### 4. Attachments
+
+`STORAGE_PROVIDER` defaults to `local`, which writes real bytes to `UPLOAD_DIR` and reads them back from disk. Host filesystems on free tiers are ephemeral — they are wiped on each redeploy, which orphans every `Attachment` row and breaks the download route. Set `STORAGE_PROVIDER=cloudinary` with a `CLOUDINARY_URL`.
+
+### 5. Backend
+
+Deploy as a **persistent** process. Realtime and the deadline reminder sweep both live inside the Node process, so a request-scoped or serverless runtime silently loses both. Root `npm start` resolves to `node --import tsx src/server.js`; `tsx` is a runtime dependency, so a production install keeps it. Set Node to 22.12 or newer to match `engines`. Hosts that inject `PORT` are honoured, and `HOST` defaults to `0.0.0.0`.
+
+### 6. Frontend
+
+`VITE_API_URL` is inlined at build time — set it before the build, not in the runtime environment. The app uses `BrowserRouter`, so deep links need an SPA rewrite; `frontend/vercel.json` provides one for Vercel. On any other static host, configure the equivalent "route everything to `index.html`" rule.
+
+### 7. Demo data
+
+```powershell
+$env:DEMO_EMAIL = 'you@example.com'
+$env:DEMO_PASSWORD = 'a-strong-password'
+npm run seed:demo --workspace @eshflow/backend
+```
+
+`scripts/seed-demo.mjs` creates a verified user, one workspace, two projects with the default board columns, tasks spread across three weeks of `createdAt` and `completedAt`, milestones, comments, and matching activity. The date spread is deliberate: the dashboard's period-over-period metrics and the created-versus-completed trend read those columns, and an empty range makes a working deployment look broken. Attachments are never seeded, because a row without stored bytes produces a failing download link. Re-running the script tops up missing entities and leaves existing boards alone.
+
+### 8. Confirm
+
+`GET /api/v1/health/ready` should return `200` with `database: connected`. Then sign in with the seeded account and move a card in two browser windows — if the second window updates without a refresh, WebSockets survived the deploy.
+
+> On a free tier, the first request after a quiet period is slow: the web service has to spin up and the Neon branch has to wake. That is cold start, not an outage.
 
 ---
 
