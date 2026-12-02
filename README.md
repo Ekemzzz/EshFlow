@@ -253,7 +253,7 @@ Every workspace-scoped route resolves the caller's membership row first and scop
 
 ## Deployment
 
-Nothing in this repository is wired to a provider yet — there is no `Dockerfile`, `render.yaml`, or CI workflow — so the steps below are the entire integration surface. Expect an hour or two, most of it in dashboards.
+Two provider files exist at the repository root — `vercel.json` for the frontend and `railway.json` for the backend — plus a CI workflow. There is no `Dockerfile`; both hosts install from the lockfile and run the npm scripts. Expect an hour or two, most of it in dashboards.
 
 ### Why this order
 
@@ -265,7 +265,7 @@ Create a **production branch** in Neon and copy its pooled and direct URLs.
 
 ### 2. Schema, through the pooled connection
 
-Write `backend/.env.production` (gitignored: `.gitignore` excludes `.env.*` and re-allows only `*.example`) with `DATABASE_URL`, `DIRECT_URL`, `FRONTEND_URL`, `BACKEND_URL`, and two fresh JWT secrets. Leave `NODE_ENV` out of this file — the validator refuses to boot `production` without real email delivery, and this file only needs to reach the database.
+Write `backend/.env.production` (gitignored: `.gitignore` excludes `.env.*` and re-allows only `*.example`) with `DATABASE_URL`, `DIRECT_URL`, `FRONTEND_URL`, `BACKEND_URL`, and two fresh JWT secrets. Keep `NODE_ENV=development` in this file — the validator refuses to boot `production` without real email delivery, and this file only needs to reach the database.
 
 ```powershell
 $env:ENV_FILE = '.env.production'
@@ -284,11 +284,15 @@ npm run prisma:migrate:pooled --workspace @eshflow/backend
 
 ### 5. Backend
 
-Deploy as a **persistent** process. Realtime and the deadline reminder sweep both live inside the Node process, so a request-scoped or serverless runtime silently loses both. Root `npm start` resolves to `node --import tsx src/server.js`; `tsx` is a runtime dependency, so a production install keeps it. Set Node to 22.12 or newer to match `engines`. Hosts that inject `PORT` are honoured, and `HOST` defaults to `0.0.0.0`.
+Deploy as a **persistent** process — Railway is configured for this by `railway.json`, which sets the start command to root `npm start` and the health check to `/api/v1/health/live`. Realtime and the deadline reminder sweep both live inside the Node process, so a request-scoped or serverless runtime silently loses both. Root `npm start` resolves to `node --import tsx src/server.js`; `tsx` is a runtime dependency, so a production install keeps it. `engines.node` asks for 22.12 or newer, and the builder honours it. Hosts that inject `PORT` are honoured, and `HOST` defaults to `0.0.0.0`.
+
+Keep this service at **one replica**. Socket.IO has no Redis adapter and the reminder sweep is an in-process `setInterval`, so a second instance splits realtime events and double-sends reminders.
 
 ### 6. Frontend
 
-`VITE_API_URL` is inlined at build time — set it before the build, not in the runtime environment. The app uses `BrowserRouter`, so deep links need an SPA rewrite; `frontend/vercel.json` provides one for Vercel. On any other static host, configure the equivalent "route everything to `index.html`" rule.
+`VITE_API_URL` is inlined at build time — set it before the build, not in the runtime environment. The app uses `BrowserRouter`, so deep links need an SPA rewrite; the root `vercel.json` provides one.
+
+Set Vercel's **Root Directory to the repository root**, not `frontend/`. The only lockfile is at the root, and a subdirectory root leaves Vercel with no `package-lock.json` to honour — it installs unpinned versions instead of `npm ci`. The root `vercel.json` already points the build at `npm run build` and the output at `frontend/dist`. On any other static host, configure the equivalent "route everything to `index.html`" rule.
 
 ### 7. Demo data
 
