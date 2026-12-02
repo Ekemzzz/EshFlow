@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { FormField, inputClass } from '../components/FormField';
+import { PasswordInput } from '../components/PasswordInput';
 import { changePasswordSchema, profileSchema } from '../features/auth/auth-schemas';
 import { changePassword } from '../features/auth/auth-service';
 import { useAuth } from '../features/auth/use-auth';
@@ -55,20 +56,16 @@ function PasswordForm() {
           htmlFor="currentPassword"
           error={errors.currentPassword}
         >
-          <input
+          <PasswordInput
             id="currentPassword"
-            type="password"
             autoComplete="current-password"
-            className={inputClass}
             {...register('currentPassword')}
           />
         </FormField>
         <FormField label="New password" htmlFor="newPassword" error={errors.newPassword}>
-          <input
+          <PasswordInput
             id="newPassword"
-            type="password"
             autoComplete="new-password"
-            className={inputClass}
             {...register('newPassword')}
           />
         </FormField>
@@ -77,11 +74,9 @@ function PasswordForm() {
           htmlFor="confirmPassword"
           error={errors.confirmPassword}
         >
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
-            className={inputClass}
             {...register('confirmPassword')}
           />
         </FormField>

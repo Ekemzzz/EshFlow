@@ -5,7 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
-import { FormField, inputClass } from '../components/FormField';
+import { FormField } from '../components/FormField';
+import { PasswordInput } from '../components/PasswordInput';
 import { resetSchema } from '../features/auth/auth-schemas';
 import { resetPassword } from '../features/auth/auth-service';
 import { applyServerErrors } from '../lib/form-errors';
@@ -59,24 +60,16 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           {errors.root && <Alert>{errors.root.message}</Alert>}
           <FormField label="New password" htmlFor="password" error={errors.password}>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              className={inputClass}
-              {...register('password')}
-            />
+            <PasswordInput id="password" autoComplete="new-password" {...register('password')} />
           </FormField>
           <FormField
             label="Confirm password"
             htmlFor="confirmPassword"
             error={errors.confirmPassword}
           >
-            <input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
-              className={inputClass}
               {...register('confirmPassword')}
             />
           </FormField>

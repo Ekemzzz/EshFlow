@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Alert } from './Alert';
 import { Button } from './Button';
 import { Modal } from './Modal';
+import { PasswordInput } from './PasswordInput';
 
 describe('Button', () => {
   it('locks itself and swaps the label while an action is in flight', () => {
@@ -56,5 +57,30 @@ describe('Modal', () => {
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('dialog').parentElement);
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe('PasswordInput', () => {
+  it('switches the input type and its own label when toggled', () => {
+    render(<PasswordInput id="password" defaultValue="secret" />);
+    const input = document.getElementById('password');
+    expect(input).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(input).toHaveAttribute('type', 'password');
+  });
+
+  it('keeps the toggle button out of form submission', () => {
+    const onSubmit = vi.fn();
+    render(
+      <form onSubmit={onSubmit}>
+        <PasswordInput id="password" defaultValue="secret" />
+        <button type="submit">Save</button>
+      </form>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(document.getElementById('password')).toHaveAttribute('type', 'text');
   });
 });

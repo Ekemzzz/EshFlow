@@ -1,5 +1,7 @@
-export const inputClass =
-  'mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20';
+export const inputBaseClass =
+  'w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20';
+
+export const inputClass = `mt-2 ${inputBaseClass}`;
 
 export function FormField({ label, htmlFor, error, children }) {
   return (

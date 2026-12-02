@@ -6,6 +6,7 @@ import { Alert } from '../components/Alert';
 import { AuthLayout } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { FormField, inputClass } from '../components/FormField';
+import { PasswordInput } from '../components/PasswordInput';
 import { loginSchema } from '../features/auth/auth-schemas';
 import { useAuth } from '../features/auth/use-auth';
 import { applyServerErrors } from '../lib/form-errors';
@@ -70,13 +71,7 @@ export default function LoginPage() {
           />
         </FormField>
         <FormField label="Password" htmlFor="password" error={errors.password}>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            className={inputClass}
-            {...register('password')}
-          />
+          <PasswordInput id="password" autoComplete="current-password" {...register('password')} />
         </FormField>
         <div className="text-right text-sm">
           <Link to="/forgot-password" className="text-indigo-400 hover:underline">
