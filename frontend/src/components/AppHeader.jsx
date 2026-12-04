@@ -26,7 +26,7 @@ const iconProps = {
   'aria-hidden': true,
 };
 
-export function AppHeader() {
+export function AppHeader({ assistantEnabled = false, assistantOpen = false, onToggleAssistant }) {
   const { user, logout } = useAuth();
   const { selectedWorkspace } = useWorkspaces();
   const navigate = useNavigate();
@@ -71,6 +71,29 @@ export function AppHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleAssistant}
+            disabled={!assistantEnabled}
+            aria-expanded={assistantEnabled ? assistantOpen : undefined}
+            aria-label={assistantEnabled ? 'Toggle assistant' : 'Assistant unavailable'}
+            title={
+              assistantEnabled ? 'Assistant' : 'The assistant is not configured on this server'
+            }
+            className={`rounded-lg border p-2 transition ${
+              assistantOpen
+                ? 'border-indigo-400 bg-indigo-500/15 text-indigo-200'
+                : 'border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white'
+            } disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-600`}
+          >
+            <svg {...iconProps}>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M11 4.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5 1.5-4zM18 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"
+              />
+            </svg>
+          </button>
           <NotificationCenter />
           <span className="hidden text-sm text-slate-500 lg:inline">{user.fullName}</span>
           <button
