@@ -35,9 +35,14 @@ const environmentSchema = z
       .regex(/^\d+(ms|s|m|h|d)$/)
       .default('30d'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-    EMAIL_PROVIDER: z.enum(['disabled', 'resend']).default('disabled'),
+    EMAIL_PROVIDER: z.enum(['disabled', 'resend', 'smtp']).default('disabled'),
     RESEND_API_KEY: optionalSecret,
     EMAIL_FROM: z.string().optional().default(''),
+    SMTP_HOST: z.string().default('localhost'),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_USER: z.string().default(''),
+    SMTP_PASS: z.string().default(''),
+    MAIL_FROM: z.string().default(''),
     CLOUDINARY_URL: optionalSecret,
     STORAGE_PROVIDER: z.enum(['local', 'cloudinary']).default('local'),
     UPLOAD_MAX_MB: z.coerce.number().int().min(1).max(50).default(10),
@@ -72,6 +77,23 @@ const environmentSchema = z
       }
       if (!config.EMAIL_FROM) {
         context.addIssue({ code: 'custom', path: ['EMAIL_FROM'], message: 'Required for Resend.' });
+      }
+    }
+
+    if (config.EMAIL_PROVIDER === 'smtp') {
+      if (!config.SMTP_HOST) {
+        context.addIssue({
+          code: 'custom',
+          path: ['SMTP_HOST'],
+          message: 'Required for SMTP.',
+        });
+      }
+      if (!config.MAIL_FROM) {
+        context.addIssue({
+          code: 'custom',
+          path: ['MAIL_FROM'],
+          message: 'Required for SMTP.',
+        });
       }
     }
 
