@@ -18,6 +18,17 @@ export const createTaskSchema = z.object({
   dueDate: dueDate.optional(),
 });
 
+// The assistant reuses the same field rules, but every field is optional here:
+// an action card can be shown with a blank assignee or due date, and columnId
+// is resolved separately. Apply still goes through createTaskSchema.
+export const proposalTaskFieldsSchema = z.object({
+  title: taskTitle,
+  description: taskDescription.optional(),
+  priority: priority.optional(),
+  assigneeId: assigneeId.optional(),
+  dueDate: dueDate.optional(),
+});
+
 export const updateTaskSchema = z
   .object({
     columnId: z.string().uuid().optional(),

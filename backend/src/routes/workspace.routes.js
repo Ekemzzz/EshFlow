@@ -20,6 +20,7 @@ import {
   postWorkspace,
 } from '../controllers/workspace.controller.js';
 import { requireAuth } from '../middleware/auth.js';
+import { assistantRouter } from './assistant.routes.js';
 import { projectRouter } from './project.routes.js';
 import { invitationLimiter, workspaceCreationLimiter } from '../middleware/rate-limiters.js';
 import { validateBody, validateQuery, validateUuidParam } from '../middleware/validate.js';
@@ -49,6 +50,7 @@ workspaceRouter.get('/', asyncHandler(getWorkspaces));
 
 workspaceRouter.use('/:workspaceId', requireWorkspaceMembership);
 workspaceRouter.use('/:workspaceId/projects', projectRouter);
+workspaceRouter.use('/:workspaceId/assistant', assistantRouter);
 workspaceRouter.get('/:workspaceId', asyncHandler(getWorkspace));
 workspaceRouter.get(
   '/:workspaceId/activity',
