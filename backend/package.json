@@ -20,6 +20,7 @@
     "test:journey-flow": "node --import tsx scripts/verify-journey-flow.mjs",
     "test:security-flow": "node --import tsx scripts/verify-security-flow.mjs",
     "test:storage-flow": "node --import tsx scripts/verify-storage-flow.mjs",
+    "test:assistant-flow": "node --import tsx scripts/verify-assistant-flow.mjs",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
