@@ -42,6 +42,13 @@ const environmentSchema = z
     STORAGE_PROVIDER: z.enum(['local', 'cloudinary']).default('local'),
     UPLOAD_MAX_MB: z.coerce.number().int().min(1).max(50).default(10),
     UPLOAD_DIR: z.string().min(1).default('./uploads'),
+    AI_PROVIDER: z.enum(['disabled', 'google', 'openai']).default('disabled'),
+    AI_API_KEY: optionalSecret,
+    AI_MODEL: z.string().optional().default(''),
+    AI_MAX_CONTEXT_TASKS: z.coerce.number().int().min(10).max(500).default(200),
+    AI_MAX_REQUESTS_PER_DAY: z.coerce.number().int().min(1).max(1000).default(100),
+    // Proposals, not questions: how many cards one person may be offered a day.
+    AI_MAX_ACTIONS_PER_DAY: z.coerce.number().int().min(1).max(1000).default(50),
   })
   .superRefine((config, context) => {
     if (
@@ -74,6 +81,25 @@ const environmentSchema = z
         path: ['CLOUDINARY_URL'],
         message: 'Required for Cloudinary storage.',
       });
+    }
+
+    // The assistant is optional everywhere, including production, so a missing
+    // key only becomes a problem once a provider is named.
+    if (config.AI_PROVIDER !== 'disabled') {
+      if (!config.AI_API_KEY) {
+        context.addIssue({
+          code: 'custom',
+          path: ['AI_API_KEY'],
+          message: `Required for ${config.AI_PROVIDER}.`,
+        });
+      }
+      if (!config.AI_MODEL) {
+        context.addIssue({
+          code: 'custom',
+          path: ['AI_MODEL'],
+          message: `Required for ${config.AI_PROVIDER}.`,
+        });
+      }
     }
   });
 
